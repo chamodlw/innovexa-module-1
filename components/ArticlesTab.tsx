@@ -1,11 +1,12 @@
 'use client'
 import { useState } from 'react'
-import { Plus, Trash2, FileText, Upload, X, ChevronDown } from 'lucide-react'
+import { Plus, Trash2, FileText, Upload, X, ChevronDown, FileUp } from 'lucide-react'
 import type { NewsArticle } from '@/lib/types'
 import { NEWSPAPERS } from '@/lib/types'
 import { SAMPLE_ARTICLES } from '@/lib/sampleData'
 import CategoryBadge from '@/components/ui/CategoryBadge'
 import SourceTag from '@/components/ui/SourceTag'
+import PdfImportPanel from '@/components/PdfImportPanel'
 
 interface ArticlesTabProps {
   articles: NewsArticle[]
@@ -16,8 +17,13 @@ const EMPTY_FORM = { content: '', source: 'Lankadeepa' as string }
 
 export default function ArticlesTab({ articles, onArticlesChange }: ArticlesTabProps) {
   const [showForm, setShowForm] = useState(false)
+  const [showImport, setShowImport] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+
+  function handleImportedArticles(newOnes: NewsArticle[]) {
+    onArticlesChange([...articles, ...newOnes])
+  }
 
   function handleAdd() {
     if (!form.content.trim()) return
@@ -53,6 +59,13 @@ export default function ArticlesTab({ articles, onArticlesChange }: ArticlesTabP
         </div>
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setShowImport(s => !s)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50 text-ink-600 transition-colors"
+          >
+            <FileUp size={13} />
+            Import PDF
+          </button>
+          <button
             onClick={loadSamples}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white hover:bg-gray-50 text-ink-600 transition-colors"
           >
@@ -68,6 +81,14 @@ export default function ArticlesTab({ articles, onArticlesChange }: ArticlesTabP
           </button>
         </div>
       </div>
+
+      {/* PDF import wizard */}
+      {showImport && (
+        <PdfImportPanel
+          onArticlesReady={handleImportedArticles}
+          onClose={() => setShowImport(false)}
+        />
+      )}
 
       {/* Add form */}
       {showForm && (
